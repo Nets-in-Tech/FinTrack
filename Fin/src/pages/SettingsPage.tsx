@@ -1,173 +1,90 @@
 import { useState } from 'react';
-import { Settings, Database, CheckCircle2, RotateCcw, AlertCircle, Save } from 'lucide-react';
-import { useFinanceStore } from '../store/useFinanceStore';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
+import { ProfileManagement } from '../components/settings/ProfileManagement';
+import { FinancialConnectionsHub } from '../components/settings/FinancialConnectionsHub';
+import { NotificationPreferencesView } from '../components/settings/NotificationPreferencesView';
+import { DatabaseAndBackupHub } from '../components/settings/DatabaseAndBackupHub';
 import { 
-  getSupabaseCredentials, 
-  saveSupabaseCredentials, 
-  testSupabaseConnection, 
-  isSupabaseConfigured 
-} from '../lib/supabase';
+  Settings, 
+  User, 
+  Zap, 
+  Bell, 
+  Database,
+  ShieldCheck 
+} from 'lucide-react';
+import { cn } from '../lib/utils';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 export function SettingsPage() {
-  const { profile, updateProfile, resetToDemoData, syncWithSupabase, addToast } = useFinanceStore();
+  const [activeTab, setActiveTab] = useState<'profile' | 'connections' | 'notifications' | 'database'>('profile');
+  const isCloudActive = isSupabaseConfigured();
 
-  const creds = getSupabaseCredentials();
-  const [supabaseUrl, setSupabaseUrl] = useState(creds.url);
-  const [supabaseAnonKey, setSupabaseAnonKey] = useState(creds.anonKey);
-  const [isTesting, setIsTesting] = useState(false);
-  const [fullName, setFullName] = useState(profile.full_name);
-  const [email, setEmail] = useState(profile.email);
-
-  const handleSaveSupabase = async () => {
-    saveSupabaseCredentials(supabaseUrl, supabaseAnonKey);
-    setIsTesting(true);
-    const res = await testSupabaseConnection();
-    setIsTesting(false);
-
-    if (res.success) {
-      addToast({
-        type: 'success',
-        title: 'Supabase Connected!',
-        message: 'Successfully connected to your Supabase project.',
-      });
-      syncWithSupabase();
-    } else {
-      addToast({
-        type: 'warning',
-        title: 'Connection Check',
-        message: res.message,
-      });
-    }
-  };
-
-  const handleSaveProfile = (e: React.FormEvent) => {
-    e.preventDefault();
-    updateProfile({ full_name: fullName, email });
-  };
-
-  const isConfigured = isSupabaseConfigured();
+  const tabs = [
+    { id: 'profile', label: 'Profile & Security', icon: User },
+    { id: 'connections', label: 'Financial Middleware', icon: Zap },
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'database', label: 'Supabase Cloud & Data', icon: Database, badge: isCloudActive ? 'Connected' : 'Demo' },
+  ];
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-12">
+    <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* Page Header */}
-      <div className="flex items-center gap-3 p-6 rounded-3xl bg-slate-900/80 border border-slate-800">
-        <div className="p-3 rounded-2xl bg-slate-800 text-slate-200 border border-slate-700">
-          <Settings className="w-6 h-6" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-slate-900/80 border border-slate-800 shadow-xl">
+        <div className="flex items-center gap-3.5">
+          <div className="p-3 rounded-2xl bg-purple-500/15 text-purple-400 border border-purple-500/30">
+            <Settings className="w-6 h-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-slate-100">Settings & Middleware Hub</h2>
+            <p className="text-xs text-slate-400">
+              Manage your personal profile, linked wallets, alerts, and Supabase cloud backend.
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-xl font-bold text-slate-100">Settings & Connections</h2>
-          <p className="text-xs text-slate-400">Configure profile, cloud backend, and preferences</p>
+
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300">
+          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <span>Local Persistence Active</span>
         </div>
       </div>
 
-      {/* Supabase Database Settings Card */}
-      <div className="glass-panel rounded-3xl p-6 border border-slate-800/80 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              <Database className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-100">Supabase Backend Configuration</h3>
-              <p className="text-xs text-slate-400">Connect to your Supabase PostgreSQL database</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-700 bg-slate-900">
-            {isConfigured ? (
-              <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Cloud Active</span>
-              </>
-            ) : (
-              <>
-                <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-amber-400">Demo Mode</span>
-              </>
+      {/* Tabs Selector Navigation */}
+      <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-950/90 border border-slate-800 overflow-x-auto">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id as typeof activeTab)}
+            className={cn(
+              "flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer",
+              activeTab === tab.id
+                ? "bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
             )}
-          </div>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 space-y-1">
-          <p className="font-semibold text-slate-300">Quick Setup Instructions:</p>
-          <p>1. Open your Supabase project dashboard → Project Settings → API.</p>
-          <p>2. Copy your <strong>Project URL</strong> and <strong>Anon Public Key</strong> and paste below.</p>
-          <p>3. Run the SQL script from <code className="text-emerald-400 font-mono">supabase_schema.sql</code> in your Supabase SQL Editor.</p>
-        </div>
-
-        <div className="space-y-3 pt-2">
-          <Input
-            label="Supabase Project URL"
-            value={supabaseUrl}
-            onChange={(e) => setSupabaseUrl(e.target.value)}
-            placeholder="https://your-project.supabase.co"
-          />
-
-          <Input
-            label="Supabase Anon / Public API Key"
-            type="password"
-            value={supabaseAnonKey}
-            onChange={(e) => setSupabaseAnonKey(e.target.value)}
-            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-          />
-
-          <div className="flex items-center gap-3 pt-2">
-            <Button
-              variant="primary"
-              onClick={handleSaveSupabase}
-              isLoading={isTesting}
-            >
-              <Save className="w-4 h-4" />
-              <span>Save & Test Connection</span>
-            </Button>
-
-            {isConfigured && (
-              <Button
-                variant="outline"
-                onClick={() => syncWithSupabase()}
+          >
+            <tab.icon className="w-4 h-4 shrink-0" />
+            <span>{tab.label}</span>
+            {tab.badge && (
+              <span
+                className={cn(
+                  "text-[9px] font-bold px-1.5 py-0.2 rounded-md border ml-1",
+                  tab.badge === 'Connected'
+                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+                    : "bg-amber-500/20 text-amber-400 border-amber-500/30"
+                )}
               >
-                Sync Now
-              </Button>
+                {tab.badge}
+              </span>
             )}
-          </div>
-        </div>
+          </button>
+        ))}
       </div>
 
-      {/* Profile Management Card */}
-      <div className="glass-panel rounded-3xl p-6 border border-slate-800/80 space-y-4">
-        <h3 className="text-sm font-bold text-slate-100">Profile Settings</h3>
-
-        <form onSubmit={handleSaveProfile} className="space-y-4">
-          <Input
-            label="Full Name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-          />
-
-          <Input
-            label="Email Address"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-
-          <Button type="submit" variant="secondary">
-            Save Profile
-          </Button>
-        </form>
-      </div>
-
-      {/* Demo Data Reset Card */}
-      <div className="glass-panel rounded-3xl p-6 border border-slate-800/80 flex items-center justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-bold text-slate-100">Reset Demo Data</h3>
-          <p className="text-xs text-slate-400">Restore the initial Ethiopian sample transactions & budgets</p>
-        </div>
-        <Button variant="danger" onClick={resetToDemoData}>
-          <RotateCcw className="w-4 h-4" />
-          <span>Reset Demo</span>
-        </Button>
+      {/* Tab Panels Content */}
+      <div className="animate-modal-in">
+        {activeTab === 'profile' && <ProfileManagement />}
+        {activeTab === 'connections' && <FinancialConnectionsHub />}
+        {activeTab === 'notifications' && <NotificationPreferencesView />}
+        {activeTab === 'database' && <DatabaseAndBackupHub />}
       </div>
     </div>
   );
