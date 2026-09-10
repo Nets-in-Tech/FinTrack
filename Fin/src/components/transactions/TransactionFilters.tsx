@@ -5,7 +5,6 @@ import {
   PAYMENT_METHODS, 
   cn 
 } from '../../lib/utils';
-import type { PaymentMethod } from '../../types';
 
 interface TransactionFiltersProps {
   searchQuery: string;

@@ -43,7 +43,7 @@ export function SettingsPage() {
 
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>Local Persistence Active</span>
+          <span>PostgreSQL RLS Active</span>
         </div>
       </div>
 

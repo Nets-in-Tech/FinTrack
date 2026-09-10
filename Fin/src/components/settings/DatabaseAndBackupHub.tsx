@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
+import { useAuth } from '../../context/AuthContext';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
@@ -9,11 +10,9 @@ import {
   AlertCircle, 
   RefreshCw, 
   Download, 
-  RotateCcw, 
   FileCode, 
   Save, 
-  ShieldCheck,
-  Trash2
+  ShieldCheck
 } from 'lucide-react';
 import { 
   getSupabaseCredentials, 
@@ -27,17 +26,18 @@ export function DatabaseAndBackupHub() {
     transactions, 
     budgets, 
     savingsGoals, 
-    profile, 
-    resetToDemoData, 
-    syncWithSupabase, 
+    savingsTransfers,
+    fetchFinancialData, 
     addToast 
-  } = useFinanceStore();
+  } = useFinance();
+
+  const { profile, refreshProfile } = useAuth();
 
   const creds = getSupabaseCredentials();
   const [supabaseUrl, setSupabaseUrl] = useState(creds.url);
   const [supabaseAnonKey, setSupabaseAnonKey] = useState(creds.anonKey);
   const [isTesting, setIsTesting] = useState(false);
-  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [isSchemaModalOpen, setIsSchemaModalOpen] = useState(false);
 
   const isConfigured = isSupabaseConfigured();
@@ -54,7 +54,8 @@ export function DatabaseAndBackupHub() {
         title: 'Supabase Connected!',
         message: 'Successfully verified connection to your Supabase PostgreSQL database.',
       });
-      syncWithSupabase();
+      await refreshProfile();
+      await fetchFinancialData();
     } else {
       addToast({
         type: 'warning',
@@ -64,22 +65,45 @@ export function DatabaseAndBackupHub() {
     }
   };
 
+  const handleManualSync = async () => {
+    setIsSyncing(true);
+    try {
+      await refreshProfile();
+      await fetchFinancialData();
+      addToast({
+        type: 'success',
+        title: 'Cloud Synced',
+        message: 'Successfully refreshed all financial records from Supabase.',
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Sync failed';
+      addToast({
+        type: 'error',
+        title: 'Sync Failed',
+        message: msg,
+      });
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   const handleExportJsonBackup = () => {
     const backupData = {
-      version: '1.0',
+      version: '2.0',
       exportedAt: new Date().toISOString(),
       currency: 'ETB',
       profile,
       transactions,
       budgets,
       savingsGoals,
+      savingsTransfers,
     };
 
     const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `fintrack_complete_backup_${new Date().toISOString().split('T')[0]}.json`;
+    link.download = `fintrack_supabase_backup_${new Date().toISOString().split('T')[0]}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -115,7 +139,7 @@ export function DatabaseAndBackupHub() {
             ) : (
               <>
                 <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-amber-400">Demo Storage</span>
+                <span className="text-amber-400">Requires .env Keys</span>
               </>
             )}
           </div>
@@ -125,13 +149,11 @@ export function DatabaseAndBackupHub() {
         <div className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 space-y-2">
           <div className="font-semibold text-emerald-400 flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" />
-            <span>How to Connect Your Supabase Project:</span>
+            <span>Connected Supabase Schema:</span>
           </div>
-          <ol className="list-decimal list-inside space-y-1 text-slate-400 text-[11px] leading-relaxed">
-            <li>Create a project on <a href="https://supabase.com" target="_blank" rel="noreferrer" className="text-emerald-400 underline">supabase.com</a>.</li>
-            <li>Run the SQL script from <code className="text-slate-200 font-mono">supabase_schema.sql</code> in the Supabase SQL Editor.</li>
-            <li>Paste your <strong>Project URL</strong> and <strong>Anon Public Key</strong> below and click "Save & Test Connection".</li>
-          </ol>
+          <p className="text-slate-400 text-[11px] leading-relaxed">
+            Your application directly queries your PostgreSQL tables (<code className="text-slate-200 font-mono">profiles</code>, <code className="text-slate-200 font-mono">transactions</code>, <code className="text-slate-200 font-mono">budgets</code>, <code className="text-slate-200 font-mono">savings_goals</code>, <code className="text-slate-200 font-mono">savings_transfers</code>, <code className="text-slate-200 font-mono">notification_preferences</code>) and uploads receipts to the <code className="text-slate-200 font-mono">receipts</code> storage bucket.
+          </p>
         </div>
 
         {/* Credentials Inputs */}
@@ -159,21 +181,20 @@ export function DatabaseAndBackupHub() {
               onClick={() => setIsSchemaModalOpen(true)}
             >
               <FileCode className="w-4 h-4 text-teal-400" />
-              <span>View Schema Instructions</span>
+              <span>View Schema Details</span>
             </Button>
 
             <div className="flex items-center gap-2.5">
-              {isConfigured && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => syncWithSupabase()}
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Sync Now</span>
-                </Button>
-              )}
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={handleManualSync}
+                isLoading={isSyncing}
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Sync Supabase Now</span>
+              </Button>
 
               <Button
                 type="button"
@@ -198,8 +219,8 @@ export function DatabaseAndBackupHub() {
               <Download className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-100">Export & Data Backup</h3>
-              <p className="text-xs text-slate-400">Download a full snapshot of your ledger, budgets, and savings goals</p>
+              <h3 className="text-base font-bold text-slate-100">Export & Snapshot Backup</h3>
+              <p className="text-xs text-slate-400">Download a full JSON snapshot of all your live records from Supabase</p>
             </div>
           </div>
         </div>
@@ -210,87 +231,37 @@ export function DatabaseAndBackupHub() {
             onClick={handleExportJsonBackup}
           >
             <Download className="w-4 h-4 text-emerald-400" />
-            <span>Download JSON Backup Archive</span>
+            <span>Download Live JSON Backup</span>
           </Button>
         </div>
       </div>
-
-      {/* 3. Demo Data Reset Card */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-7 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h3 className="text-base font-bold text-slate-100">Reset Demo Data</h3>
-          <p className="text-xs text-slate-400">
-            Re-populate your local database with sample Ethiopian transactions, budgets, and savings goals.
-          </p>
-        </div>
-
-        <Button
-          variant="danger"
-          onClick={() => setIsResetConfirmOpen(true)}
-          className="shrink-0"
-        >
-          <RotateCcw className="w-4 h-4" />
-          <span>Reset to Demo Data</span>
-        </Button>
-      </div>
-
-      {/* Reset Confirmation Dialog */}
-      <Modal
-        isOpen={isResetConfirmOpen}
-        onClose={() => setIsResetConfirmOpen(false)}
-        title="Reset to Sample Demo Data?"
-        description="This will restore the original demo records (telebirr, CBE, cash transactions and sample budgets)."
-        maxWidth="sm"
-      >
-        <div className="space-y-4">
-          <p className="text-xs text-slate-300">
-            Any custom transactions created during this demo session will be replaced by the default sample data.
-          </p>
-
-          <div className="flex items-center justify-end gap-2.5 pt-2">
-            <Button variant="outline" onClick={() => setIsResetConfirmOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                resetToDemoData();
-                setIsResetConfirmOpen(false);
-              }}
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span>Confirm Reset</span>
-            </Button>
-          </div>
-        </div>
-      </Modal>
 
       {/* SQL Schema Instructions Modal */}
       <Modal
         isOpen={isSchemaModalOpen}
         onClose={() => setIsSchemaModalOpen(false)}
-        title="Supabase Database Schema (supabase_schema.sql)"
-        description="The complete SQL setup script has been generated in your workspace root."
+        title="Supabase PostgreSQL Schema"
+        description="The tables and triggers configured in supabase_schema.sql are actively used by the app."
         maxWidth="lg"
       >
         <div className="space-y-4 text-xs text-slate-300">
           <p>
-            You can find the ready-to-run SQL script in your project root at:
+            The project uses the SQL schema located at:
             <code className="block mt-1 p-2 rounded-xl bg-slate-950 font-mono text-emerald-400 border border-slate-800">
               supabase_schema.sql
             </code>
           </p>
 
           <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
-            <h4 className="font-bold text-slate-100">What is included in the SQL script:</h4>
+            <h4 className="font-bold text-slate-100">Live Integrated Database Tables:</h4>
             <ul className="list-disc list-inside space-y-1 text-slate-400 text-[11px]">
-              <li><strong>profiles</strong> table with automated trigger on signup</li>
-              <li><strong>transactions</strong> table with category, payment_method, and receipt_url</li>
-              <li><strong>budgets</strong> table with unique category periods and thresholds</li>
-              <li><strong>savings_goals</strong> &amp; <strong>savings_transfers</strong> tables</li>
-              <li><strong>notification_preferences</strong> table</li>
-              <li><strong>Row Level Security (RLS)</strong> policies on all tables</li>
-              <li><strong>receipts</strong> Supabase storage bucket configuration</li>
+              <li><strong>profiles</strong> — User name, email, avatar, monthly income target in ETB</li>
+              <li><strong>transactions</strong> — Real-time expense, income, transfer ledger with receipts</li>
+              <li><strong>budgets</strong> — Category monthly spending limits with alert thresholds</li>
+              <li><strong>savings_goals</strong> — Milestones and savings target balances</li>
+              <li><strong>savings_transfers</strong> — Historic deposit records linked to savings goals</li>
+              <li><strong>notification_preferences</strong> — User alert configurations</li>
+              <li><strong>receipts bucket</strong> — Supabase Storage for receipt images</li>
             </ul>
           </div>
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
 import { 
   formatETB, 
   formatTransactionDate, 
@@ -9,7 +9,6 @@ import {
 } from '../../lib/utils';
 import { 
   ArrowUpRight, 
-  ArrowDownLeft, 
   Utensils, 
   Home, 
   Bus, 
@@ -32,7 +31,7 @@ import {
 import type { PaymentMethod } from '../../types';
 
 export function RecentTransactions() {
-  const { transactions } = useFinanceStore();
+  const { transactions } = useFinance();
 
   const recentList = transactions.slice(0, 5);
 

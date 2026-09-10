@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useFinanceStore } from '../store/useFinanceStore';
+import { useFinance } from '../context/FinanceContext';
 import { TransactionStats } from '../components/transactions/TransactionStats';
 import { TransactionFilters } from '../components/transactions/TransactionFilters';
 import { ChronologicalFeed } from '../components/transactions/ChronologicalFeed';
@@ -35,7 +35,7 @@ export function TransactionsPage() {
     importTransactions,
     setQuickAddOpen,
     addToast
-  } = useFinanceStore();
+  } = useFinance();
 
   const [dateRangeFilter, setDateRangeFilter] = useState('ALL');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);

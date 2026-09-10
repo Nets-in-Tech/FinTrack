@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useFinance } from '../../context/FinanceContext';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
-import { formatETB } from '../../lib/utils';
-import { User, Lock, Mail, DollarSign, Save, LogOut, CheckCircle2 } from 'lucide-react';
+import { User, Lock, Mail, Save, LogOut } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/supabase';
 
 const AVATAR_PRESETS = [
@@ -15,12 +15,13 @@ const AVATAR_PRESETS = [
 ];
 
 export function ProfileManagement() {
-  const { profile, updateProfile, addToast } = useFinanceStore();
+  const { profile, signOut, updateProfile: authUpdateProfile } = useAuth();
+  const { addToast } = useFinance();
 
-  const [fullName, setFullName] = useState(profile.full_name);
-  const [email, setEmail] = useState(profile.email);
-  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url || AVATAR_PRESETS[0]);
-  const [monthlyTarget, setMonthlyTarget] = useState(profile.monthly_income_target?.toString() || '70000');
+  const [fullName, setFullName] = useState(profile?.full_name || 'FinTrack User');
+  const [email, setEmail] = useState(profile?.email || '');
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || AVATAR_PRESETS[0]);
+  const [monthlyTarget, setMonthlyTarget] = useState(profile?.monthly_income_target?.toString() || '70000');
   
   // Password change state
   const [newPassword, setNewPassword] = useState('');
@@ -29,31 +30,39 @@ export function ProfileManagement() {
   const [isSaving, setIsSaving] = useState(false);
   const [isChangingPass, setIsChangingPass] = useState(false);
 
+  useEffect(() => {
+    if (profile) {
+      setFullName(profile.full_name || '');
+      setEmail(profile.email || '');
+      setAvatarUrl(profile.avatar_url || AVATAR_PRESETS[0]);
+      setMonthlyTarget(profile.monthly_income_target?.toString() || '70000');
+    }
+  }, [profile]);
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
     try {
-      await updateProfile({
+      const { error } = await authUpdateProfile({
         full_name: fullName.trim(),
-        email: email.trim(),
         avatar_url: avatarUrl,
         monthly_income_target: parseFloat(monthlyTarget) || 0,
       });
 
-      // Update Supabase profile if connected
-      const supabase = getSupabaseClient();
-      if (supabase) {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          await supabase.from('profiles').update({
-            full_name: fullName.trim(),
-            avatar_url: avatarUrl,
-            monthly_income_target: parseFloat(monthlyTarget) || 0,
-          }).eq('id', user.id);
-        }
-      }
-    } catch (err) {
-      console.error(err);
+      if (error) throw error;
+
+      addToast({
+        type: 'success',
+        title: 'Profile Updated',
+        message: 'Your profile settings have been saved to Supabase.',
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to update profile.';
+      addToast({
+        type: 'error',
+        title: 'Update Failed',
+        message: msg,
+      });
     } finally {
       setIsSaving(false);
     }
@@ -73,10 +82,10 @@ export function ProfileManagement() {
     setIsChangingPass(true);
     try {
       const supabase = getSupabaseClient();
-      if (supabase) {
-        const { error } = await supabase.auth.updateUser({ password: newPassword });
-        if (error) throw error;
-      }
+      if (!supabase) throw new Error('Supabase client is not available.');
+
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
 
       setNewPassword('');
       setConfirmPassword('');
@@ -84,7 +93,7 @@ export function ProfileManagement() {
       addToast({
         type: 'success',
         title: 'Password Changed',
-        message: 'Your account password has been updated securely.',
+        message: 'Your account password has been updated securely in Supabase.',
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to update password.';
@@ -95,14 +104,11 @@ export function ProfileManagement() {
   };
 
   const handleLogout = async () => {
-    const supabase = getSupabaseClient();
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
+    await signOut();
     addToast({
       type: 'info',
-      title: 'Logged Out',
-      message: 'You have been securely logged out.',
+      title: 'Signed Out',
+      message: 'You have been securely signed out of FinTrack.',
     });
   };
 
@@ -117,13 +123,13 @@ export function ProfileManagement() {
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-100">Personal Profile</h3>
-              <p className="text-xs text-slate-400">Manage your name, avatar, and monthly income targets</p>
+              <p className="text-xs text-slate-400">Manage your name, avatar, and monthly income targets in Supabase</p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-rose-500/15 text-slate-300 hover:text-rose-400 text-xs font-semibold border border-slate-700 hover:border-rose-500/30 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-rose-500/15 text-slate-300 hover:text-rose-400 text-xs font-semibold border border-slate-700 hover:border-rose-500/30 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -166,11 +172,10 @@ export function ProfileManagement() {
             />
 
             <Input
-              label="Email Address"
+              label="Email Address (Read-only)"
               type="email"
-              required
+              disabled
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
               prefixElement={<Mail className="w-4 h-4 text-slate-400" />}
             />
           </div>

@@ -3,7 +3,7 @@ import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
 import { Button } from '../ui/Button';
-import { Plus, Save, Target } from 'lucide-react';
+import { Plus, Save } from 'lucide-react';
 import type { SavingsGoal } from '../../types';
 
 interface CreateSavingsGoalModalProps {

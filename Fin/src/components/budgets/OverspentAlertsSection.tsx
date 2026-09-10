@@ -1,5 +1,5 @@
 import { formatETB } from '../../lib/utils';
-import { AlertCircle, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { Budget } from '../../types';
 
 interface OverspentAlertsSectionProps {

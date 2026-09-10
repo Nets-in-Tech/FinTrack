@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFinanceStore } from '../store/useFinanceStore';
+import { useFinance } from '../context/FinanceContext';
 import { SavingsSummaryStats } from '../components/savings/SavingsSummaryStats';
 import { SavingsGoalCard } from '../components/savings/SavingsGoalCard';
 import { TransferToSavingModal } from '../components/savings/TransferToSavingModal';
@@ -7,7 +7,7 @@ import { CreateSavingsGoalModal } from '../components/savings/CreateSavingsGoalM
 import { SavingsTransfersList } from '../components/savings/SavingsTransfersList';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
-import { Target, Plus, Sparkles, ArrowRight, AlertTriangle, Trash2, Trophy } from 'lucide-react';
+import { Target, Plus, Sparkles, AlertTriangle, Trash2, Trophy } from 'lucide-react';
 import type { SavingsGoal, PaymentMethod } from '../types';
 
 export function SavingsPage() {
@@ -18,7 +18,7 @@ export function SavingsPage() {
     updateSavingsGoal, 
     deleteSavingsGoal, 
     transferToSavings 
-  } = useFinanceStore();
+  } = useFinance();
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<SavingsGoal | null>(null);

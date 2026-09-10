@@ -1,9 +1,9 @@
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export function ToastContainer() {
-  const { toasts, removeToast } = useFinanceStore();
+  const { toasts, removeToast } = useFinance();
 
   if (toasts.length === 0) return null;
 

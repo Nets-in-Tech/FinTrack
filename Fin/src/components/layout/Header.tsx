@@ -14,7 +14,8 @@ import {
   Target,
   Settings
 } from 'lucide-react';
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
+import { useAuth } from '../../context/AuthContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -29,10 +30,11 @@ export function Header() {
   const { 
     setQuickAddOpen, 
     getOverspentBudgets, 
-    profile, 
     searchQuery, 
     setSearchQuery 
-  } = useFinanceStore();
+  } = useFinance();
+
+  const { profile } = useAuth();
 
   const overspentList = getOverspentBudgets();
   const isCloudActive = isSupabaseConfigured();
@@ -185,8 +187,8 @@ export function Header() {
           className="flex items-center gap-2 p-1 rounded-xl hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-colors"
         >
           <img
-            src={profile.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"}
-            alt={profile.full_name}
+            src={profile?.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"}
+            alt={profile?.full_name || "User"}
             className="w-8 h-8 rounded-full object-cover border border-emerald-500/30"
           />
         </Link>

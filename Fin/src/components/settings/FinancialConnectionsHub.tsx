@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { 
@@ -7,11 +7,9 @@ import {
   Landmark, 
   CreditCard, 
   Building2, 
-  Building, 
   CheckCircle2, 
   RefreshCw, 
   ShieldCheck, 
-  ExternalLink,
   Zap
 } from 'lucide-react';
 
@@ -30,7 +28,7 @@ interface ConnectionConfig {
 const STORAGE_KEY_CONNECTIONS = 'fintrack_connections_config';
 
 export function FinancialConnectionsHub() {
-  const { addToast } = useFinanceStore();
+  const { addToast } = useFinance();
 
   const [connections, setConnections] = useState<ConnectionConfig>(() => {
     try {

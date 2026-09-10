@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
 import { formatETB, EXPENSE_CATEGORIES } from '../../lib/utils';
 import { PieChart as PieIcon } from 'lucide-react';
 
@@ -21,7 +21,7 @@ interface CustomTooltipProps {
 }
 
 export function CategoryDonutChart() {
-  const { transactions, getCurrentMonthExpenses } = useFinanceStore();
+  const { transactions, getCurrentMonthExpenses } = useFinance();
 
   const chartData = useMemo(() => {
     const expenseTxs = transactions.filter((t) => t.type === 'expense' || t.type === 'transfer');

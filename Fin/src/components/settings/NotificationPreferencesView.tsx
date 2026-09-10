@@ -1,9 +1,9 @@
-import { useFinanceStore } from '../../store/useFinanceStore';
-import { Bell, AlertTriangle, Calendar, Mail, CheckCircle2 } from 'lucide-react';
+import { useFinance } from '../../context/FinanceContext';
+import { Bell, AlertTriangle, Calendar, Mail } from 'lucide-react';
 import type { NotificationPreferences } from '../../types';
 
 export function NotificationPreferencesView() {
-  const { notificationPreferences, updateNotificationPreferences } = useFinanceStore();
+  const { notificationPreferences, updateNotificationPreferences } = useFinance();
 
   const toggle = (key: keyof NotificationPreferences) => {
     updateNotificationPreferences({

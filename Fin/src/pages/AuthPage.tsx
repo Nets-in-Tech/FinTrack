@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useFinanceStore } from '../store/useFinanceStore';
-import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useFinance } from '../context/FinanceContext';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { 
@@ -11,14 +11,16 @@ import {
   User, 
   ArrowRight, 
   ShieldCheck, 
-  Sparkles, 
   CheckCircle2, 
-  AlertCircle 
+  AlertCircle,
+  Database
 } from 'lucide-react';
 
 export function AuthPage() {
   const navigate = useNavigate();
-  const { updateProfile, addToast, syncWithSupabase } = useFinanceStore();
+  const location = useLocation();
+  const { user, signIn, signUp, resetPassword, isConfigured } = useAuth();
+  const { addToast } = useFinance();
 
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [email, setEmail] = useState('');
@@ -28,7 +30,13 @@ export function AuthPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  const isCloudActive = isSupabaseConfigured();
+  // If user is already authenticated, redirect to dashboard or previous route
+  useEffect(() => {
+    if (user) {
+      const from = (location.state as any)?.from?.pathname || '/dashboard';
+      navigate(from, { replace: true });
+    }
+  }, [user, navigate, location]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,69 +44,35 @@ export function AuthPage() {
     setSuccessMsg('');
     setIsLoading(true);
 
-    const supabase = getSupabaseClient();
-
     try {
       if (mode === 'signin') {
-        if (supabase && isCloudActive) {
-          const { data, error } = await supabase.auth.signInWithPassword({
-            email: email.trim(),
-            password,
-          });
-          if (error) throw error;
-          if (data.user) {
-            updateProfile({ email: data.user.email || email });
-            await syncWithSupabase();
-          }
-        } else {
-          // Local demo sign in
-          updateProfile({ email: email.trim(), full_name: email.split('@')[0] });
-        }
+        const { error } = await signIn(email, password);
+        if (error) throw error;
 
         addToast({
           type: 'success',
           title: 'Welcome Back!',
-          message: 'Signed in successfully to FinTrack.',
+          message: 'Signed in securely with Supabase Auth.',
         });
-        navigate('/dashboard');
+
+        const from = (location.state as any)?.from?.pathname || '/dashboard';
+        navigate(from, { replace: true });
       } else if (mode === 'signup') {
-        if (supabase && isCloudActive) {
-          const { data, error } = await supabase.auth.signUp({
-            email: email.trim(),
-            password,
-            options: {
-              data: {
-                full_name: fullName.trim() || email.split('@')[0],
-              },
-            },
-          });
-          if (error) throw error;
-          if (data.user) {
-            updateProfile({ 
-              email: data.user.email || email, 
-              full_name: fullName.trim() || email.split('@')[0] 
-            });
-            await syncWithSupabase();
-          }
-          setSuccessMsg('Account created successfully! Check your email or sign in.');
-        } else {
-          updateProfile({ 
-            email: email.trim(), 
-            full_name: fullName.trim() || 'New User' 
-          });
-          addToast({
-            type: 'success',
-            title: 'Account Created',
-            message: 'Welcome to FinTrack!',
-          });
-          navigate('/dashboard');
-        }
+        const { error } = await signUp(email, password, fullName);
+        if (error) throw error;
+
+        setSuccessMsg('Account created successfully! You are now signed in.');
+        addToast({
+          type: 'success',
+          title: 'Account Created',
+          message: 'Welcome to FinTrack! Your Ethiopian profile & budgets have been initialized.',
+        });
+
+        navigate('/dashboard', { replace: true });
       } else if (mode === 'forgot') {
-        if (supabase && isCloudActive) {
-          const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
-          if (error) throw error;
-        }
-        setSuccessMsg('Password reset instructions have been sent to your email.');
+        const { error } = await resetPassword(email);
+        if (error) throw error;
+        setSuccessMsg('Password reset instructions have been dispatched to your email.');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Authentication failed. Please try again.';
@@ -106,15 +80,6 @@ export function AuthPage() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleContinueAsDemo = () => {
-    addToast({
-      type: 'info',
-      title: 'Demo Mode Activated',
-      message: 'Logged in as Demo User with pre-populated Ethiopian records.',
-    });
-    navigate('/dashboard');
   };
 
   return (
@@ -140,6 +105,19 @@ export function AuthPage() {
           </p>
         </div>
 
+        {/* Configuration Notice if .env is missing/unfilled */}
+        {!isConfigured && (
+          <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-2.5">
+            <Database className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <div className="font-bold">Supabase Credentials Notice</div>
+              <p className="text-[11px] text-amber-300/80 mt-0.5">
+                Ensure your <code className="font-mono">.env</code> file has your real Supabase Project URL and Anon Key.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Auth Box */}
         <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-2xl space-y-6">
           {/* Mode Switcher Tabs */}
@@ -151,7 +129,7 @@ export function AuthPage() {
                 setErrorMsg('');
                 setSuccessMsg('');
               }}
-              className={`py-2 rounded-lg text-xs font-bold transition-all ${
+              className={`py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 mode === 'signin'
                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
@@ -166,7 +144,7 @@ export function AuthPage() {
                 setErrorMsg('');
                 setSuccessMsg('');
               }}
-              className={`py-2 rounded-lg text-xs font-bold transition-all ${
+              className={`py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 mode === 'signup'
                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm'
                   : 'text-slate-400 hover:text-slate-200'
@@ -215,7 +193,7 @@ export function AuthPage() {
                     <button
                       type="button"
                       onClick={() => setMode('forgot')}
-                      className="text-[11px] text-emerald-400 hover:text-emerald-300 transition-colors"
+                      className="text-[11px] text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -241,7 +219,7 @@ export function AuthPage() {
             <Button
               type="submit"
               variant="primary"
-              className="w-full py-3"
+              className="w-full py-3 mt-2"
               isLoading={isLoading}
             >
               <span>
@@ -255,29 +233,10 @@ export function AuthPage() {
             </Button>
           </form>
 
-          {/* Divider */}
-          <div className="relative flex items-center justify-center">
-            <div className="border-t border-slate-800 w-full" />
-            <span className="bg-slate-900 px-3 text-[10px] uppercase font-bold text-slate-500 absolute">
-              Quick Test
-            </span>
-          </div>
-
-          {/* 1-Click Demo Bypass */}
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={handleContinueAsDemo}
-            className="w-full py-2.5 text-xs font-bold text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/10"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>Continue as Demo Account</span>
-          </Button>
-
-          {/* Security Assurance */}
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 pt-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Row-Level Security & Encrypted Supabase Auth</span>
+          {/* Security & Cloud Badge */}
+          <div className="pt-2 border-t border-slate-800/80 flex items-center justify-center gap-2 text-[11px] text-slate-400">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span>Secured with PostgreSQL Row-Level Security (RLS)</span>
           </div>
         </div>
       </div>

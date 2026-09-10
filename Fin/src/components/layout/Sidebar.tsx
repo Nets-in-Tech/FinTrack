@@ -11,13 +11,15 @@ import {
   TrendingUp,
   Wallet
 } from 'lucide-react';
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
+import { useAuth } from '../../context/AuthContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { formatETB } from '../../lib/utils';
 import { cn } from '../../lib/utils';
 
 export function Sidebar() {
-  const { setQuickAddOpen, getTotalBalance, profile } = useFinanceStore();
+  const { setQuickAddOpen, getTotalBalance } = useFinance();
+  const { profile, user } = useAuth();
   const isCloudConnected = isSupabaseConfigured();
   const totalBalance = getTotalBalance();
 
@@ -116,13 +118,13 @@ export function Sidebar() {
         {/* User Card */}
         <div className="flex items-center gap-2.5 px-2">
           <img
-            src={profile.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"}
-            alt={profile.full_name}
+            src={profile?.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"}
+            alt={profile?.full_name || "User"}
             className="w-8 h-8 rounded-full object-cover border border-slate-700 shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-slate-200 truncate">{profile.full_name}</div>
-            <div className="text-[10px] text-slate-400 truncate">{profile.email}</div>
+            <div className="text-xs font-semibold text-slate-200 truncate">{profile?.full_name || "FinTrack User"}</div>
+            <div className="text-[10px] text-slate-400 truncate">{profile?.email || user?.email || ""}</div>
           </div>
         </div>
       </div>

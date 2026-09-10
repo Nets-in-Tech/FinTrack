@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { useFinanceStore } from '../store/useFinanceStore';
+import { useFinance } from '../context/FinanceContext';
 import { BudgetSummaryStats } from '../components/budgets/BudgetSummaryStats';
 import { OverspentAlertsSection } from '../components/budgets/OverspentAlertsSection';
 import { BudgetCard } from '../components/budgets/BudgetCard';
 import { CreateBudgetModal } from '../components/budgets/CreateBudgetModal';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
-import { PieChart, Plus, AlertTriangle, Trash2, Sparkles } from 'lucide-react';
+import { PieChart, Plus, AlertTriangle, Trash2 } from 'lucide-react';
 import type { Budget } from '../types';
 
 export function BudgetsPage() {
@@ -19,7 +19,7 @@ export function BudgetsPage() {
     deleteBudget, 
     setQuickAddOpen,
     setSelectedCategoryFilter
-  } = useFinanceStore();
+  } = useFinance();
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);

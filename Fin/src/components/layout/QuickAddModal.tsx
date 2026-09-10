@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus, ArrowUpRight, ArrowDownLeft, Sparkles, Upload } from 'lucide-react';
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
@@ -15,7 +15,7 @@ import type { TransactionType, PaymentMethod } from '../../types';
 import { format } from 'date-fns';
 
 export function QuickAddModal() {
-  const { isQuickAddOpen, setQuickAddOpen, addTransaction, savingsGoals, transferToSavings } = useFinanceStore();
+  const { isQuickAddOpen, setQuickAddOpen, addTransaction, savingsGoals, transferToSavings } = useFinance();
 
   const [type, setType] = useState<TransactionType>('expense');
   const [amount, setAmount] = useState<string>('');
@@ -26,7 +26,7 @@ export function QuickAddModal() {
   const [notes, setNotes] = useState<string>('');
   const [selectedSavingsGoalId, setSelectedSavingsGoalId] = useState<string>(savingsGoals[0]?.id || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [receiptName, setReceiptName] = useState<string>('');
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
 
   const quickAmounts = [100, 500, 1000, 3000, 5000, 10000];
 
@@ -68,15 +68,14 @@ export function QuickAddModal() {
           description: description.trim() || `${type.toUpperCase()} entry`,
           notes: notes.trim() || undefined,
           date,
-          receipt_url: receiptName ? 'https://dummyimage.com/600x800/1e293b/10b981&text=Receipt+' + encodeURIComponent(receiptName) : undefined,
-        });
+        }, receiptFile || undefined);
       }
 
       // Reset form
       setAmount('');
       setDescription('');
       setNotes('');
-      setReceiptName('');
+      setReceiptFile(null);
       setQuickAddOpen(false);
     } catch (err) {
       console.error(err);
@@ -113,7 +112,7 @@ export function QuickAddModal() {
               type="button"
               onClick={() => handleTypeChange('expense')}
               className={cn(
-                "py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5",
+                "py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer",
                 type === 'expense'
                   ? "bg-rose-500/20 text-rose-300 border border-rose-500/30 shadow-sm"
                   : "text-slate-400 hover:text-slate-200"
@@ -127,7 +126,7 @@ export function QuickAddModal() {
               type="button"
               onClick={() => handleTypeChange('income')}
               className={cn(
-                "py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5",
+                "py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer",
                 type === 'income'
                   ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm"
                   : "text-slate-400 hover:text-slate-200"
@@ -141,7 +140,7 @@ export function QuickAddModal() {
               type="button"
               onClick={() => handleTypeChange('transfer')}
               className={cn(
-                "py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5",
+                "py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer",
                 type === 'transfer'
                   ? "bg-blue-500/20 text-blue-300 border border-blue-500/30 shadow-sm"
                   : "text-slate-400 hover:text-slate-200"
@@ -181,7 +180,7 @@ export function QuickAddModal() {
                   key={val}
                   type="button"
                   onClick={() => handleQuickAmount(val)}
-                  className="px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 border border-slate-700 transition-colors"
+                  className="px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 border border-slate-700 transition-colors cursor-pointer"
                 >
                   +{val.toLocaleString()}
                 </button>
@@ -190,7 +189,7 @@ export function QuickAddModal() {
                 <button
                   type="button"
                   onClick={() => setAmount('')}
-                  className="px-2 py-1 rounded-lg bg-slate-800 text-[11px] font-semibold text-rose-400 hover:bg-slate-700"
+                  className="px-2 py-1 rounded-lg bg-slate-800 text-[11px] font-semibold text-rose-400 hover:bg-slate-700 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -267,18 +266,18 @@ export function QuickAddModal() {
             placeholder="Additional details, reference codes, etc."
           />
 
-          {/* Optional Receipt Attachment (User request: import receipts) */}
+          {/* Receipt Attachment Upload to Supabase Storage Bucket */}
           <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
                 <Upload className="w-3.5 h-3.5 text-emerald-400" />
                 Attach Receipt / Screenshot (Optional)
               </label>
-              {receiptName && (
+              {receiptFile && (
                 <button
                   type="button"
-                  onClick={() => setReceiptName('')}
-                  className="text-[10px] text-rose-400 hover:underline"
+                  onClick={() => setReceiptFile(null)}
+                  className="text-[10px] text-rose-400 hover:underline cursor-pointer"
                 >
                   Remove
                 </button>
@@ -289,13 +288,13 @@ export function QuickAddModal() {
               accept="image/*,.pdf"
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) setReceiptName(file.name);
+                if (file) setReceiptFile(file);
               }}
               className="text-xs text-slate-400 file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer"
             />
-            {receiptName && (
+            {receiptFile && (
               <p className="text-[11px] text-emerald-400 font-medium">
-                ✓ Attached: {receiptName}
+                ✓ Uploading: {receiptFile.name}
               </p>
             )}
           </div>

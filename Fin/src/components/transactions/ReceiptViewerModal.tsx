@@ -4,6 +4,8 @@ import { Button } from '../ui/Button';
 import { formatETB } from '../../lib/utils';
 import { Receipt, Upload, Trash2, CheckCircle2 } from 'lucide-react';
 import type { Transaction } from '../../types';
+import { uploadReceiptImage } from '../../lib/supabase';
+import { useAuth } from '../../context/AuthContext';
 
 interface ReceiptViewerModalProps {
   transaction: Transaction | null;
@@ -18,31 +20,40 @@ export function ReceiptViewerModal({
   onClose,
   onUpdateReceipt,
 }: ReceiptViewerModalProps) {
+  const { user } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
-  const [tempFileUrl, setTempFileUrl] = useState<string>('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
 
   if (!transaction) return null;
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setSelectedFile(file);
       const reader = new FileReader();
       reader.onload = () => {
-        setTempFileUrl(reader.result as string);
+        setPreviewUrl(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
 
   const handleSaveReceipt = async () => {
-    if (!tempFileUrl) return;
+    if (!selectedFile && !previewUrl) return;
     setIsUploading(true);
     try {
-      await onUpdateReceipt(transaction.id, tempFileUrl);
-      setTempFileUrl('');
+      let finalUrl = previewUrl;
+      if (selectedFile && user) {
+        const uploadedUrl = await uploadReceiptImage(selectedFile, user.id);
+        if (uploadedUrl) finalUrl = uploadedUrl;
+      }
+      await onUpdateReceipt(transaction.id, finalUrl);
+      setSelectedFile(null);
+      setPreviewUrl('');
       onClose();
     } catch (err) {
-      console.error(err);
+      console.error('Error saving receipt:', err);
     } finally {
       setIsUploading(false);
     }
@@ -52,16 +63,17 @@ export function ReceiptViewerModal({
     setIsUploading(true);
     try {
       await onUpdateReceipt(transaction.id, undefined);
-      setTempFileUrl('');
+      setSelectedFile(null);
+      setPreviewUrl('');
       onClose();
     } catch (err) {
-      console.error(err);
+      console.error('Error removing receipt:', err);
     } finally {
       setIsUploading(false);
     }
   };
 
-  const currentReceipt = tempFileUrl || transaction.receipt_url;
+  const currentReceipt = previewUrl || transaction.receipt_url;
 
   return (
     <Modal
@@ -99,7 +111,7 @@ export function ReceiptViewerModal({
                 Replace Receipt
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/*,.pdf"
                   onChange={handleFileUpload}
                   className="hidden"
                 />
@@ -108,7 +120,7 @@ export function ReceiptViewerModal({
               <button
                 type="button"
                 onClick={handleRemoveReceipt}
-                className="flex items-center gap-1 text-xs font-semibold text-rose-400 hover:text-rose-300"
+                className="flex items-center gap-1 text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Remove Receipt</span>
@@ -123,7 +135,7 @@ export function ReceiptViewerModal({
             <div>
               <p className="text-xs font-bold text-slate-200">No receipt attached yet</p>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Upload a photo or digital invoice of this transaction
+                Upload a photo or digital invoice to store in Supabase
               </p>
             </div>
             <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-400 border border-slate-700 cursor-pointer transition-colors">
@@ -131,7 +143,7 @@ export function ReceiptViewerModal({
               <span>Select Receipt File</span>
               <input
                 type="file"
-                accept="image/*"
+                accept="image/*,.pdf"
                 onChange={handleFileUpload}
                 className="hidden"
               />
@@ -144,7 +156,7 @@ export function ReceiptViewerModal({
           <Button variant="outline" onClick={onClose}>
             Close
           </Button>
-          {tempFileUrl && (
+          {previewUrl && (
             <Button
               variant="primary"
               onClick={handleSaveReceipt}

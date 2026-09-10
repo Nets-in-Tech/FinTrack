@@ -7,7 +7,6 @@ import {
   Car, 
   Smartphone, 
   Plane, 
-  Sparkles, 
   GraduationCap, 
   Heart, 
   Calendar, 

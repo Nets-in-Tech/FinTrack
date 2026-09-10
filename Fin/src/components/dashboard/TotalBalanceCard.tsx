@@ -1,15 +1,15 @@
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
+import { useAuth } from '../../context/AuthContext';
 import { formatETB } from '../../lib/utils';
 import { 
   Wallet, 
-  ArrowUpRight, 
-  ArrowDownLeft, 
   ShieldCheck, 
   TrendingUp 
 } from 'lucide-react';
 
 export function TotalBalanceCard() {
-  const { getTotalBalance, getCurrentMonthIncome, getCurrentMonthExpenses, profile } = useFinanceStore();
+  const { getTotalBalance, getCurrentMonthIncome, getCurrentMonthExpenses } = useFinance();
+  const { profile } = useAuth();
 
   const totalBalance = getTotalBalance();
   const currentMonthIncome = getCurrentMonthIncome();
@@ -42,7 +42,7 @@ export function TotalBalanceCard() {
             <p className="text-xs text-slate-400 flex items-center gap-1.5">
               <span>Primary Currency:</span>
               <span className="font-semibold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
-                {profile.currency || 'ETB'} (Ethiopian Birr)
+                {profile?.currency || 'ETB'} (Ethiopian Birr)
               </span>
             </p>
           </div>

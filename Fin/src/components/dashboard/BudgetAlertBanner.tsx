@@ -1,10 +1,10 @@
-import { useFinanceStore } from '../../store/useFinanceStore';
+import { useFinance } from '../../context/FinanceContext';
 import { formatETB } from '../../lib/utils';
 import { AlertTriangle, AlertCircle, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function BudgetAlertBanner() {
-  const { getOverspentBudgets } = useFinanceStore();
+  const { getOverspentBudgets } = useFinance();
   const alerts = getOverspentBudgets();
 
   if (alerts.length === 0) return null;
