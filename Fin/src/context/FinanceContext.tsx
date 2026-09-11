@@ -1,13 +1,13 @@
 import React, { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
 import { format, startOfMonth, parseISO, isAfter } from 'date-fns';
-import type { 
-  Transaction, 
-  Budget, 
-  SavingsGoal, 
-  SavingsTransfer, 
-  NotificationPreferences, 
+import type {
+  Transaction,
+  Budget,
+  SavingsGoal,
+  SavingsTransfer,
+  NotificationPreferences,
   ToastMessage,
-  PaymentMethod 
+  PaymentMethod
 } from '../types';
 import { getSupabaseClient, uploadReceiptImage } from '../lib/supabase';
 import { useAuth } from './AuthContext';
@@ -33,13 +33,15 @@ interface FinanceState {
 }
 
 type FinanceAction =
-  | { type: 'SET_DATA'; payload: {
+  | {
+    type: 'SET_DATA'; payload: {
       transactions: Transaction[];
       budgets: Budget[];
       savingsGoals: SavingsGoal[];
       savingsTransfers: SavingsTransfer[];
       notificationPreferences: NotificationPreferences;
-    } }
+    }
+  }
   | { type: 'SET_LOADING'; payload: boolean }
   | { type: 'SET_QUICK_ADD_OPEN'; payload: boolean }
   | { type: 'SET_SEARCH_QUERY'; payload: string }
@@ -387,11 +389,11 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
           savingsTransfers: formattedTransfers,
           notificationPreferences: npData
             ? {
-                daily_reminder: npData.daily_reminder ?? true,
-                overspend_alert: npData.overspend_alert ?? true,
-                bill_reminder: npData.bill_reminder ?? true,
-                weekly_digest: npData.weekly_digest ?? false,
-              }
+              daily_reminder: npData.daily_reminder ?? true,
+              overspend_alert: npData.overspend_alert ?? true,
+              bill_reminder: npData.bill_reminder ?? true,
+              weekly_digest: npData.weekly_digest ?? false,
+            }
             : DEFAULT_NOTIFICATION_PREFS,
         },
       });
