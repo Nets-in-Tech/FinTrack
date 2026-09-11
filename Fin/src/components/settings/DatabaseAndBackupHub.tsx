@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { useFinance } from '../../context/FinanceContext';
-import { useAuth } from '../../context/AuthContext';
+import { useTransactions } from '../../hooks/useTransactions';
+import { useBudgets } from '../../hooks/useBudgets';
+import { useSavings } from '../../hooks/useSavings';
+import { useUserProfile } from '../../hooks/useUserProfile';
+import { useUI } from '../../context/UIContext';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
@@ -22,16 +25,11 @@ import {
 } from '../../lib/supabase';
 
 export function DatabaseAndBackupHub() {
-  const { 
-    transactions, 
-    budgets, 
-    savingsGoals, 
-    savingsTransfers,
-    fetchFinancialData, 
-    addToast 
-  } = useFinance();
-
-  const { profile, refreshProfile } = useAuth();
+  const { transactions, refetch: refetchTransactions } = useTransactions();
+  const { budgets, refetch: refetchBudgets } = useBudgets();
+  const { savingsGoals, savingsTransfers, refetch: refetchSavings } = useSavings();
+  const { profile, refetch: refetchProfile } = useUserProfile();
+  const { addToast } = useUI();
 
   const creds = getSupabaseCredentials();
   const [supabaseUrl, setSupabaseUrl] = useState(creds.url);
@@ -54,8 +52,12 @@ export function DatabaseAndBackupHub() {
         title: 'Supabase Connected!',
         message: 'Successfully verified connection to your Supabase PostgreSQL database.',
       });
-      await refreshProfile();
-      await fetchFinancialData();
+      await refetchProfile();
+      await Promise.all([
+        refetchTransactions(),
+        refetchBudgets(),
+        refetchSavings(),
+      ]);
     } else {
       addToast({
         type: 'warning',
@@ -68,8 +70,12 @@ export function DatabaseAndBackupHub() {
   const handleManualSync = async () => {
     setIsSyncing(true);
     try {
-      await refreshProfile();
-      await fetchFinancialData();
+      await Promise.all([
+        refetchProfile(),
+        refetchTransactions(),
+        refetchBudgets(),
+        refetchSavings(),
+      ]);
       addToast({
         type: 'success',
         title: 'Cloud Synced',

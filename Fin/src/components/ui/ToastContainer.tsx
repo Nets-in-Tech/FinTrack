@@ -1,9 +1,9 @@
-import { useFinance } from '../../context/FinanceContext';
+import { useUI } from '../../context/UIContext';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export function ToastContainer() {
-  const { toasts, removeToast } = useFinance();
+  const { toasts, removeToast } = useUI();
 
   if (toasts.length === 0) return null;
 

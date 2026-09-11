@@ -6,7 +6,6 @@ import {
 } from '../../lib/utils';
 import { 
   ArrowUpRight, 
-  ArrowDownLeft, 
   Utensils, 
   Home, 
   Bus, 
@@ -23,7 +22,6 @@ import {
   TrendingUp, 
   Gift, 
   HelpCircle, 
-  FileText, 
   Edit3, 
   Trash2,
   Paperclip

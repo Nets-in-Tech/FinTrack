@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useFinance } from '../../context/FinanceContext';
+import { useUserProfile } from '../../hooks/useUserProfile';
+import { useUI } from '../../context/UIContext';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { User, Lock, Mail, Save, LogOut } from 'lucide-react';
@@ -15,8 +16,9 @@ const AVATAR_PRESETS = [
 ];
 
 export function ProfileManagement() {
-  const { profile, signOut, updateProfile: authUpdateProfile } = useAuth();
-  const { addToast } = useFinance();
+  const { signOut } = useAuth();
+  const { profile, updateProfile } = useUserProfile();
+  const { addToast } = useUI();
 
   const [fullName, setFullName] = useState(profile?.full_name || 'FinTrack User');
   const [email, setEmail] = useState(profile?.email || '');
@@ -34,8 +36,10 @@ export function ProfileManagement() {
     if (profile) {
       setFullName(profile.full_name || '');
       setEmail(profile.email || '');
-      setAvatarUrl(profile.avatar_url || AVATAR_PRESETS[0]);
-      setMonthlyTarget(profile.monthly_income_target?.toString() || '70000');
+      if (profile.avatar_url) setAvatarUrl(profile.avatar_url);
+      if (profile.monthly_income_target) {
+        setMonthlyTarget(profile.monthly_income_target.toString());
+      }
     }
   }, [profile]);
 
@@ -43,25 +47,10 @@ export function ProfileManagement() {
     e.preventDefault();
     setIsSaving(true);
     try {
-      const { error } = await authUpdateProfile({
+      await updateProfile({
         full_name: fullName.trim(),
         avatar_url: avatarUrl,
         monthly_income_target: parseFloat(monthlyTarget) || 0,
-      });
-
-      if (error) throw error;
-
-      addToast({
-        type: 'success',
-        title: 'Profile Updated',
-        message: 'Your profile settings have been saved to Supabase.',
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update profile.';
-      addToast({
-        type: 'error',
-        title: 'Update Failed',
-        message: msg,
       });
     } finally {
       setIsSaving(false);

@@ -3,12 +3,14 @@ import { MiniCashFlow } from '../components/dashboard/MiniCashFlow';
 import { CategoryDonutChart } from '../components/dashboard/CategoryDonutChart';
 import { RecentTransactions } from '../components/dashboard/RecentTransactions';
 import { BudgetAlertBanner } from '../components/dashboard/BudgetAlertBanner';
-import { useFinance } from '../context/FinanceContext';
+import { useSavings } from '../hooks/useSavings';
+import { useUI } from '../context/UIContext';
 import { PlusCircle, Target, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function DashboardPage() {
-  const { setQuickAddOpen, savingsGoals } = useFinance();
+  const { savingsGoals } = useSavings();
+  const { setQuickAddOpen } = useUI();
 
   const activeSavings = savingsGoals.filter((g) => !g.is_completed);
 

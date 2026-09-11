@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useFinance } from '../context/FinanceContext';
+import { useUI } from '../context/UIContext';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { 
@@ -20,7 +20,7 @@ export function AuthPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, signIn, signUp, resetPassword, isConfigured } = useAuth();
-  const { addToast } = useFinance();
+  const { addToast } = useUI();
 
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [email, setEmail] = useState('');

@@ -1,5 +1,5 @@
-import { useFinance } from '../../context/FinanceContext';
-import { useAuth } from '../../context/AuthContext';
+import { useFinancialAnalytics } from '../../hooks/useFinancialAnalytics';
+import { useUserProfile } from '../../hooks/useUserProfile';
 import { formatETB } from '../../lib/utils';
 import { 
   Wallet, 
@@ -8,12 +8,9 @@ import {
 } from 'lucide-react';
 
 export function TotalBalanceCard() {
-  const { getTotalBalance, getCurrentMonthIncome, getCurrentMonthExpenses } = useFinance();
-  const { profile } = useAuth();
+  const { totalBalance, currentMonthIncome, currentMonthExpenses } = useFinancialAnalytics();
+  const { profile } = useUserProfile();
 
-  const totalBalance = getTotalBalance();
-  const currentMonthIncome = getCurrentMonthIncome();
-  const currentMonthExpenses = getCurrentMonthExpenses();
   const netMonthly = currentMonthIncome - currentMonthExpenses;
   const savingsRate = currentMonthIncome > 0 ? Math.max(0, Math.round((netMonthly / currentMonthIncome) * 100)) : 0;
 

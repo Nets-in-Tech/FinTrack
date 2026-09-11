@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { useFinance } from '../../context/FinanceContext';
+import { useTransactions } from '../../hooks/useTransactions';
+import { useFinancialAnalytics } from '../../hooks/useFinancialAnalytics';
 import { formatETB, EXPENSE_CATEGORIES } from '../../lib/utils';
 import { PieChart as PieIcon } from 'lucide-react';
 
@@ -20,8 +21,30 @@ interface CustomTooltipProps {
   payload?: TooltipPayloadItem[];
 }
 
+function CustomTooltip({ active, payload }: CustomTooltipProps) {
+  if (active && payload && payload.length) {
+    const item = payload[0].payload;
+    return (
+      <div className="rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 shadow-2xl backdrop-blur-xl">
+        <div className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+          <span className="text-xs font-bold text-slate-100">{item.name}</span>
+        </div>
+        <div className="mt-1 text-sm font-bold font-mono text-emerald-400">
+          {formatETB(item.value)}
+        </div>
+        <div className="text-[11px] text-slate-400">
+          {item.percent}% of total spend
+        </div>
+      </div>
+    );
+  }
+  return null;
+}
+
 export function CategoryDonutChart() {
-  const { transactions, getCurrentMonthExpenses } = useFinance();
+  const { transactions } = useTransactions();
+  const { currentMonthExpenses: totalExpense } = useFinancialAnalytics();
 
   const chartData = useMemo(() => {
     const expenseTxs = transactions.filter((t) => t.type === 'expense' || t.type === 'transfer');
@@ -45,29 +68,6 @@ export function CategoryDonutChart() {
 
     return sorted;
   }, [transactions]);
-
-  const totalExpense = getCurrentMonthExpenses();
-
-  const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
-    if (active && payload && payload.length) {
-      const item = payload[0].payload;
-      return (
-        <div className="rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 shadow-2xl backdrop-blur-xl">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-            <span className="text-xs font-bold text-slate-100">{item.name}</span>
-          </div>
-          <div className="mt-1 text-sm font-bold font-mono text-emerald-400">
-            {formatETB(item.value)}
-          </div>
-          <div className="text-[11px] text-slate-400">
-            {item.percent}% of total spend
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
 
   return (
     <div className="glass-panel rounded-3xl p-6 border border-slate-800/80 space-y-4">

@@ -11,17 +11,20 @@ import {
   TrendingUp,
   Wallet
 } from 'lucide-react';
-import { useFinance } from '../../context/FinanceContext';
+import { useFinancialAnalytics } from '../../hooks/useFinancialAnalytics';
+import { useUserProfile } from '../../hooks/useUserProfile';
 import { useAuth } from '../../context/AuthContext';
+import { useUI } from '../../context/UIContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { formatETB } from '../../lib/utils';
 import { cn } from '../../lib/utils';
 
 export function Sidebar() {
-  const { setQuickAddOpen, getTotalBalance } = useFinance();
-  const { profile, user } = useAuth();
+  const { totalBalance } = useFinancialAnalytics();
+  const { profile } = useUserProfile();
+  const { user } = useAuth();
+  const { setQuickAddOpen } = useUI();
   const isCloudConnected = isSupabaseConfigured();
-  const totalBalance = getTotalBalance();
 
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },

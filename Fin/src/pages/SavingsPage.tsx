@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFinance } from '../context/FinanceContext';
+import { useSavings } from '../hooks/useSavings';
 import { SavingsSummaryStats } from '../components/savings/SavingsSummaryStats';
 import { SavingsGoalCard } from '../components/savings/SavingsGoalCard';
 import { TransferToSavingModal } from '../components/savings/TransferToSavingModal';
@@ -18,7 +18,7 @@ export function SavingsPage() {
     updateSavingsGoal, 
     deleteSavingsGoal, 
     transferToSavings 
-  } = useFinance();
+  } = useSavings();
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<SavingsGoal | null>(null);

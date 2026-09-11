@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
-import { useFinance } from '../context/FinanceContext';
+import { useTransactions } from '../hooks/useTransactions';
+import { useUI } from '../context/UIContext';
 import { TransactionStats } from '../components/transactions/TransactionStats';
 import { TransactionFilters } from '../components/transactions/TransactionFilters';
 import { ChronologicalFeed } from '../components/transactions/ChronologicalFeed';
@@ -22,6 +23,12 @@ import { isThisMonth, subDays, parseISO, isAfter } from 'date-fns';
 export function TransactionsPage() {
   const { 
     transactions, 
+    editTransaction, 
+    deleteTransaction, 
+    importTransactions 
+  } = useTransactions();
+
+  const { 
     searchQuery, 
     setSearchQuery, 
     selectedCategoryFilter, 
@@ -30,12 +37,9 @@ export function TransactionsPage() {
     setSelectedTypeFilter,
     selectedPaymentFilter,
     setSelectedPaymentFilter,
-    editTransaction,
-    deleteTransaction,
-    importTransactions,
     setQuickAddOpen,
     addToast
-  } = useFinance();
+  } = useUI();
 
   const [dateRangeFilter, setDateRangeFilter] = useState('ALL');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);

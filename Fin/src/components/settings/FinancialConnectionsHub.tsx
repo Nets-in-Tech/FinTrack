@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFinance } from '../../context/FinanceContext';
+import { useUI } from '../../context/UIContext';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { 
@@ -28,7 +28,7 @@ interface ConnectionConfig {
 const STORAGE_KEY_CONNECTIONS = 'fintrack_connections_config';
 
 export function FinancialConnectionsHub() {
-  const { addToast } = useFinance();
+  const { addToast } = useUI();
 
   const [connections, setConnections] = useState<ConnectionConfig>(() => {
     try {

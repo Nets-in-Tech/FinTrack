@@ -1,13 +1,10 @@
-import { useFinance } from '../../context/FinanceContext';
+import { useFinancialAnalytics } from '../../hooks/useFinancialAnalytics';
 import { formatETB } from '../../lib/utils';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { format } from 'date-fns';
 
 export function MiniCashFlow() {
-  const { getCurrentMonthIncome, getCurrentMonthExpenses } = useFinance();
-
-  const currentMonthIncome = getCurrentMonthIncome();
-  const currentMonthExpenses = getCurrentMonthExpenses();
+  const { currentMonthIncome, currentMonthExpenses } = useFinancialAnalytics();
   const currentMonthName = format(new Date(), 'MMMM yyyy');
 
   return (

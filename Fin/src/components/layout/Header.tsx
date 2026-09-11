@@ -14,8 +14,9 @@ import {
   Target,
   Settings
 } from 'lucide-react';
-import { useFinance } from '../../context/FinanceContext';
-import { useAuth } from '../../context/AuthContext';
+import { useUI } from '../../context/UIContext';
+import { useFinancialAnalytics } from '../../hooks/useFinancialAnalytics';
+import { useUserProfile } from '../../hooks/useUserProfile';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -29,12 +30,12 @@ export function Header() {
 
   const { 
     setQuickAddOpen, 
-    getOverspentBudgets, 
     searchQuery, 
     setSearchQuery 
-  } = useFinance();
+  } = useUI();
 
-  const { profile } = useAuth();
+  const { getOverspentBudgets } = useFinancialAnalytics();
+  const { profile } = useUserProfile();
 
   const overspentList = getOverspentBudgets();
   const isCloudActive = isSupabaseConfigured();

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Plus, ArrowUpRight, ArrowDownLeft, Sparkles, Upload } from 'lucide-react';
-import { useFinance } from '../../context/FinanceContext';
+import { useUI } from '../../context/UIContext';
+import { useTransactions } from '../../hooks/useTransactions';
+import { useSavings } from '../../hooks/useSavings';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
@@ -15,7 +17,9 @@ import type { TransactionType, PaymentMethod } from '../../types';
 import { format } from 'date-fns';
 
 export function QuickAddModal() {
-  const { isQuickAddOpen, setQuickAddOpen, addTransaction, savingsGoals, transferToSavings } = useFinance();
+  const { isQuickAddOpen, setQuickAddOpen } = useUI();
+  const { addTransaction } = useTransactions();
+  const { savingsGoals, transferToSavings } = useSavings();
 
   const [type, setType] = useState<TransactionType>('expense');
   const [amount, setAmount] = useState<string>('');

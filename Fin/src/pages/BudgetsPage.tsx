@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { useFinance } from '../context/FinanceContext';
+import { useBudgets } from '../hooks/useBudgets';
+import { useFinancialAnalytics } from '../hooks/useFinancialAnalytics';
+import { useUI } from '../context/UIContext';
 import { BudgetSummaryStats } from '../components/budgets/BudgetSummaryStats';
 import { OverspentAlertsSection } from '../components/budgets/OverspentAlertsSection';
 import { BudgetCard } from '../components/budgets/BudgetCard';
@@ -12,14 +14,20 @@ import type { Budget } from '../types';
 export function BudgetsPage() {
   const { 
     budgets, 
-    getCategorySpending, 
-    getOverspentBudgets, 
     addBudget, 
     updateBudget, 
-    deleteBudget, 
-    setQuickAddOpen,
-    setSelectedCategoryFilter
-  } = useFinance();
+    deleteBudget 
+  } = useBudgets();
+
+  const { 
+    getCategorySpending, 
+    getOverspentBudgets 
+  } = useFinancialAnalytics();
+
+  const { 
+    setQuickAddOpen, 
+    setSelectedCategoryFilter 
+  } = useUI();
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
