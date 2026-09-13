@@ -1,4 +1,3 @@
-import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Receipt, 
@@ -16,8 +15,7 @@ import { useUserProfile } from '../../hooks/useUserProfile';
 import { useAuth } from '../../context/AuthContext';
 import { useUI } from '../../context/UIContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { formatETB } from '../../lib/utils';
-import { cn } from '../../lib/utils';
+import { formatETB, cn } from '../../lib/utils';
 import { NavMenu} from './navItems';
 
 export function Sidebar() {
@@ -26,14 +24,6 @@ export function Sidebar() {
   const { user } = useAuth();
   const { setQuickAddOpen } = useUI();
   const isCloudConnected = isSupabaseConfigured();
-
-  const navItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Transactions', path: '/dashboard/transactions', icon: Receipt },
-    { name: 'Budgets & Limits', path: '/dashboard/budgets', icon: PieChart },
-    { name: 'Savings Goals', path: '/dashboard/savings', icon: Target },
-    { name: 'Settings & Data', path: '/dashboard/settings', icon: Settings },
-  ];
 
   return (
     <aside className="w-64 shrink-0 bg-slate-950/80 border-r border-slate-800/80 flex flex-col justify-between p-4 min-h-screen hidden md:flex sticky top-0 h-screen overflow-y-auto">

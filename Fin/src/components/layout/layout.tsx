@@ -2,10 +2,13 @@ import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { Outlet } from "react-router-dom";
 import { ProtectedRoute } from './ProtectedRoute';
+import { useUI } from '../../context/UIContext';
 import { QuickAddModal } from './QuickAddModal';
 import { ToastContainer } from '../ui/ToastContainer';
+import { AddModal } from "../transactions/AddModal";
 
 export function Layout() {
+    const { isQuickAddOpen } = useUI();
  return (
     <ProtectedRoute>
     <div className="flex min-h-screen bg-[#090d16] text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-300">
@@ -22,6 +25,8 @@ export function Layout() {
         </div>
         {/* Global Floating Action Button & Quick Add Modal */}
         <QuickAddModal />
+        
+        {isQuickAddOpen && <AddModal />}
 
         {/* Global Toast Notification System */}
         <ToastContainer />

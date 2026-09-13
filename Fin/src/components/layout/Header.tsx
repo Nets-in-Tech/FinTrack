@@ -1,18 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { 
   Bell, 
   Plus, 
-  Search, 
   Menu, 
   X, 
   AlertTriangle, 
-  Database,
-  LayoutDashboard,
-  Receipt,
-  PieChart,
-  Target,
-  Settings
+  Database
 } from 'lucide-react';
 import { useUI } from '../../context/UIContext';
 import { useFinancialAnalytics } from '../../hooks/useFinancialAnalytics';
@@ -27,11 +21,22 @@ export function Header() {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleMouseDown(event: MouseEvent) {
+      // useRef gives us dropdownRef.current so we can check event.target
+      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+        setIsNotificationsOpen(false);
+      }
+    }
+
+    window.addEventListener('mousedown', handleMouseDown);
+    return () => window.removeEventListener('mousedown', handleMouseDown);
+  }, []);
 
   const { 
     setQuickAddOpen, 
-    searchQuery, 
-    setSearchQuery 
   } = useUI();
 
   const { getOverspentBudgets } = useFinancialAnalytics();
@@ -56,14 +61,6 @@ export function Header() {
         return 'FinTrack';
     }
   };
-
-  const navItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Transactions', path: '/dashboard/transactions', icon: Receipt },
-    { name: 'Budgets & Limits', path: '/dashboard/budgets', icon: PieChart },
-    { name: 'Savings Goals', path: '/dashboard/savings', icon: Target },
-    { name: 'Settings & Data', path: '/dashboard/settings', icon: Settings },
-  ];
 
   return (
     <header className="sticky top-0 z-40 w-full bg-slate-950/80 border-b border-slate-800/80 px-4 lg:px-8 py-3.5 flex items-center justify-between gap-4">
@@ -93,30 +90,8 @@ export function Header() {
         </div>
       </div>
 
-      {/* Center Search (Transactions Route helper) */}
-      <div className="hidden lg:flex items-center relative max-w-xs w-full">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search transactions..."
-          className="w-full bg-slate-900/90 border border-slate-800 rounded-xl py-1.5 pl-9 pr-3 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition-colors"
-        />
-      </div>
-
       {/* Right Controls */}
       <div className="flex items-center gap-2.5">
-        {/* Quick Add Button */}
-        <Button
-          size="sm"
-          variant="primary"
-          onClick={() => setQuickAddOpen(true)}
-          className="hidden sm:inline-flex shadow-sm"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Transaction</span>
-        </Button>
 
         {/* Notifications Dropdown */}
         <div className="relative">
@@ -135,7 +110,7 @@ export function Header() {
           </button>
 
           {isNotificationsOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-4 z-50 animate-modal-in">
+            <div ref={modalRef} className="absolute right-0 mt-2 w-80 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-4 z-50 animate-modal-in">
               <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                 <span className="text-xs font-bold text-slate-100">Alerts & Notifications</span>
                 <span className="text-[10px] text-slate-400">{overspentList.length} warning(s)</span>

@@ -20,7 +20,7 @@ export function TotalBalanceCard() {
       <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
       <div className="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-teal-500/10 blur-3xl pointer-events-none" />
 
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="relative z-10 flex flex-col lg:flex-row md:items-center justify-between gap-6">
         {/* Left: Net Worth Balance */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">

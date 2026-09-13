@@ -11,12 +11,12 @@ import { cn } from '../../lib/utils';
 interface NavMenuProps {
   onItemClick?: () => void;
   // Sizing variants to handle desktop vs mobile differences
-  size: 'sm' | 'md';
+  size?: 'sm' | 'md';
 }
 
 export function NavMenu({ onItemClick, size = 'sm' } : Readonly<NavMenuProps>) {
     const isMobile = size === 'md';
-    
+
     const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Transactions', path: '/dashboard/transactions', icon: Receipt },
