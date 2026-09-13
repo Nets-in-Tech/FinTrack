@@ -21,7 +21,7 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { formatETB } from '../../lib/utils';
-import { cn } from '../../lib/utils';
+import { NavMenu} from './navItems';
 
 export function Header() {
   const location = useLocation();
@@ -43,8 +43,6 @@ export function Header() {
   const getPageTitle = () => {
     switch (location.pathname) {
       case '/dashboard':
-      case '/home':
-      case '/':
         return 'Financial Overview';
       case '/dashboard/transactions':
         return 'Transactions & Ledger';
@@ -68,7 +66,7 @@ export function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80 px-4 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 w-full bg-slate-950/80 border-b border-slate-800/80 px-4 lg:px-8 py-3.5 flex items-center justify-between gap-4">
       {/* Left Title & Mobile Toggle */}
       <div className="flex items-center gap-3">
         <button
@@ -197,27 +195,10 @@ export function Header() {
 
       {/* Mobile Drawer Menu */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 top-14 bg-slate-950/95 backdrop-blur-2xl z-50 p-6 md:hidden flex flex-col justify-between border-t border-slate-800">
+        <div className="fixed inset-y-0 left-0 w-[50%] top-14 bg-slate-950/60 backdrop-blur-xl z-50 p-6 md:hidden flex flex-col justify-between border-t border-slate-800">
           <div className="space-y-4">
             <div className="text-xs font-bold text-slate-400 uppercase">Navigation</div>
-            <nav className="space-y-2">
-              {navItems.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all",
-                    location.pathname === item.path
-                      ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                      : "text-slate-300 hover:bg-slate-900"
-                  )}
-                >
-                  <item.icon className="w-5 h-5" />
-                  <span>{item.name}</span>
-                </Link>
-              ))}
-            </nav>
+            <NavMenu size="md" onItemClick={() => setIsMobileMenuOpen(false)} />
           </div>
 
           <div className="pt-4 border-t border-slate-800 space-y-3">

@@ -18,6 +18,7 @@ import { useUI } from '../../context/UIContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { formatETB } from '../../lib/utils';
 import { cn } from '../../lib/utils';
+import { NavMenu} from './navItems';
 
 export function Sidebar() {
   const { totalBalance } = useFinancialAnalytics();
@@ -77,28 +78,11 @@ export function Sidebar() {
         </button>
 
         {/* Navigation Links */}
-        <nav className="space-y-1">
-          <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+        
+          <div className="px-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
             Menu
           </div>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150",
-                  isActive
-                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-sm"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
-                )
-              }
-            >
-              <item.icon className="w-4 h-4 shrink-0" />
-              <span>{item.name}</span>
-            </NavLink>
-          ))}
-        </nav>
+          <NavMenu />
       </div>
 
       {/* Footer / Database Status & User */}
