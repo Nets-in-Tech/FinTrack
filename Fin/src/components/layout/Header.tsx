@@ -6,14 +6,12 @@ import {
   Menu, 
   X, 
   AlertTriangle, 
-  Database
 } from 'lucide-react';
 import { useUI } from '../../context/UIContext';
 import { useFinancialAnalytics } from '../../hooks/useFinancialAnalytics';
 import { useUserProfile } from '../../hooks/useUserProfile';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { Button } from '../ui/Button';
-import { Badge } from '../ui/Badge';
 import { formatETB } from '../../lib/utils';
 import { NavMenu} from './navItems';
 
@@ -43,7 +41,6 @@ export function Header() {
   const { profile } = useUserProfile();
 
   const overspentList = getOverspentBudgets();
-  const isCloudActive = isSupabaseConfigured();
 
   const getPageTitle = () => {
     switch (location.pathname) {
@@ -77,15 +74,6 @@ export function Header() {
         <div>
           <h1 className="text-base lg:text-lg font-bold text-slate-100 tracking-tight flex items-center gap-2">
             {getPageTitle()}
-            {isCloudActive ? (
-              <Badge variant="success" size="sm" className="hidden sm:inline-flex">
-                <Database className="w-3 h-3" /> Supabase Synced
-              </Badge>
-            ) : (
-              <Badge variant="warning" size="sm" className="hidden sm:inline-flex">
-                Demo Mode
-              </Badge>
-            )}
           </h1>
         </div>
       </div>

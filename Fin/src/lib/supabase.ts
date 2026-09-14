@@ -1,30 +1,13 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const STORAGE_KEY_URL = 'fintrack_supabase_url';
-const STORAGE_KEY_KEY = 'fintrack_supabase_key';
-
 export function getSupabaseCredentials(): { url: string; anonKey: string } {
   const envUrl = import.meta.env.VITE_SUPABASE_URL || '';
   const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-  const customUrl = localStorage.getItem(STORAGE_KEY_URL) || '';
-  const customKey = localStorage.getItem(STORAGE_KEY_KEY) || '';
-
   return {
-    url: customUrl || envUrl,
-    anonKey: customKey || envKey,
+    url: envUrl,
+    anonKey: envKey,
   };
-}
-
-export function saveSupabaseCredentials(url: string, anonKey: string) {
-  if (url) localStorage.setItem(STORAGE_KEY_URL, url.trim());
-  else localStorage.removeItem(STORAGE_KEY_URL);
-
-  if (anonKey) localStorage.setItem(STORAGE_KEY_KEY, anonKey.trim());
-  else localStorage.removeItem(STORAGE_KEY_KEY);
-
-  // Reset cached client
-  cachedClient = null;
 }
 
 let cachedClient: SupabaseClient | null = null;

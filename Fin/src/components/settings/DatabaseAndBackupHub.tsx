@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { 
   getSupabaseCredentials, 
-  saveSupabaseCredentials, 
   testSupabaseConnection, 
   isSupabaseConfigured 
 } from '../../lib/supabase';
@@ -41,7 +40,6 @@ export function DatabaseAndBackupHub() {
   const isConfigured = isSupabaseConfigured();
 
   const handleSaveAndTest = async () => {
-    saveSupabaseCredentials(supabaseUrl, supabaseAnonKey);
     setIsTesting(true);
     const res = await testSupabaseConnection();
     setIsTesting(false);

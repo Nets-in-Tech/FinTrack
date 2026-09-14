@@ -13,13 +13,12 @@ import {
   ShieldCheck, 
   CheckCircle2, 
   AlertCircle,
-  Database
 } from 'lucide-react';
 
 export function AuthPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, signIn, signUp, resetPassword, isConfigured } = useAuth();
+  const { user, signIn, signUp, resetPassword } = useAuth();
   const { addToast } = useUI();
 
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
@@ -104,19 +103,6 @@ export function AuthPage() {
             Ethiopian Financial Tracker & Budget Planner
           </p>
         </div>
-
-        {/* Configuration Notice if .env is missing/unfilled */}
-        {!isConfigured && (
-          <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-2.5">
-            <Database className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <div className="font-bold">Supabase Credentials Notice</div>
-              <p className="text-[11px] text-amber-300/80 mt-0.5">
-                Ensure your <code className="font-mono">.env</code> file has your real Supabase Project URL and Anon Key.
-              </p>
-            </div>
-          </div>
-        )}
 
         {/* Auth Box */}
         <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-2xl space-y-6">
@@ -232,12 +218,6 @@ export function AuthPage() {
               <ArrowRight className="w-4 h-4" />
             </Button>
           </form>
-
-          {/* Security & Cloud Badge */}
-          <div className="pt-2 border-t border-slate-800/80 flex items-center justify-center gap-2 text-[11px] text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Secured with PostgreSQL Row-Level Security (RLS)</span>
-          </div>
         </div>
       </div>
     </div>
