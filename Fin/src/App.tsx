@@ -12,7 +12,7 @@ import { SavingsPage } from './pages/SavingsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { AuthPage } from './pages/AuthPage';
 
-export function App() {
+function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>

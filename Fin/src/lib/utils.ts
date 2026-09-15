@@ -19,7 +19,7 @@ export function formatETB(amount: number, includeDecimals = true): string {
   return `${isNegative ? '-' : ''}${formatted} ETB`;
 }
 
-export function formatCompactETB(amount: number): string {
+function formatCompactETB(amount: number): string {
   const isNegative = amount < 0;
   const abs = Math.abs(amount);
   
@@ -43,7 +43,7 @@ export function formatTransactionDate(dateStr: string): string {
   }
 }
 
-export function isDateInCurrentMonth(dateStr: string): boolean {
+function isDateInCurrentMonth(dateStr: string): boolean {
   try {
     const date = parseISO(dateStr);
     return isThisMonth(date);
@@ -86,7 +86,7 @@ export const INCOME_CATEGORIES = [
   { name: 'Other Income', color: '#14b8a6', icon: 'PlusCircle' },
 ];
 
-export function getCategoryMeta(categoryName: string, type: 'income' | 'expense' | 'transfer' = 'expense') {
+function getCategoryMeta(categoryName: string, type: 'income' | 'expense' | 'transfer' = 'expense') {
   const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
   const match = list.find(c => c.name.toLowerCase() === categoryName.toLowerCase());
   if (match) return match;

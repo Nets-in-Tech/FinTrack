@@ -10,7 +10,6 @@ import {
   Lock, 
   User, 
   ArrowRight, 
-  ShieldCheck, 
   CheckCircle2, 
   AlertCircle,
 } from 'lucide-react';

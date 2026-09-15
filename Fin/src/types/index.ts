@@ -83,7 +83,7 @@ export interface ToastMessage {
   message?: string;
 }
 
-export interface CategoryInfo {
+interface CategoryInfo {
   name: string;
   icon: string;
   color: string;

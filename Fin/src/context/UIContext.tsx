@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback } from 'react';
 import type { ToastMessage } from '../types';
 
-export interface UIState {
+interface UIState {
   isQuickAddOpen: boolean;
   searchQuery: string;
   selectedCategoryFilter: string;
@@ -10,7 +10,7 @@ export interface UIState {
   toasts: ToastMessage[];
 }
 
-export type UIAction =
+type UIAction =
   | { type: 'SET_QUICK_ADD_OPEN'; payload: boolean }
   | { type: 'SET_SEARCH_QUERY'; payload: string }
   | { type: 'SET_CATEGORY_FILTER'; payload: string }
@@ -29,7 +29,7 @@ const initialUIState: UIState = {
   toasts: [],
 };
 
-export function uiReducer(state: UIState, action: UIAction): UIState {
+function uiReducer(state: UIState, action: UIAction): UIState {
   switch (action.type) {
     case 'SET_QUICK_ADD_OPEN':
       return { ...state, isQuickAddOpen: action.payload };

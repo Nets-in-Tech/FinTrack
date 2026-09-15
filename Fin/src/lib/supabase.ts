@@ -1,6 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-export function getSupabaseCredentials(): { url: string; anonKey: string } {
+function getSupabaseCredentials(): { url: string; anonKey: string } {
   const envUrl = import.meta.env.VITE_SUPABASE_URL || '';
   const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
@@ -36,14 +36,14 @@ export function getSupabaseClient(): SupabaseClient | null {
   }
 }
 
-export const supabase = getSupabaseClient();
+const supabase = getSupabaseClient();
 
 export function isSupabaseConfigured(): boolean {
   const { url, anonKey } = getSupabaseCredentials();
   return Boolean(url && anonKey && url.startsWith('http') && !url.includes('your-project-id'));
 }
 
-export async function testSupabaseConnection(): Promise<{ success: boolean; message: string }> {
+async function testSupabaseConnection(): Promise<{ success: boolean; message: string }> {
   const client = getSupabaseClient();
   if (!client) {
     return { success: false, message: 'Supabase URL or Anon Key is missing or invalid.' };
