@@ -2,9 +2,9 @@
 #### Video Demo:  <URL HERE>
 #### Description:
 
-**FinTrack** is a full-stack, cloud-synchronized personal finance and wealth management web application engineered specifically to address the daily financial realities and digital payment ecosystems of modern Ethiopian users. Built with React 19, TypeScript, Tailwind CSS v4, TanStack Query, and Supabase (PostgreSQL), FinTrack empowers individuals, freelancers, and small business owners to track income, control day-to-day expenditures, set monthly category budgets with intelligent overspend alerts, accumulate savings towards tangible life goals, scan and store receipt attachments, and visualize holistic cash-flow dynamics through real-time interactive charts.
+**FinTrack** is a full-stack, cloud-synchronized personal finance and wealth management web application engineered specifically to address the daily financial realities and digital payment ecosystems of modern users(Bank entries tailored using Ethiopian Banks). Built with React 19, TypeScript, Tailwind CSS v4, TanStack Query, and Supabase (PostgreSQL), FinTrack empowers individuals, freelancers, and small business owners to track income, control day-to-day expenditures, set monthly category budgets with intelligent overspend alerts, accumulate savings towards tangible life goals, scan and store receipt attachments, and visualize holistic cash-flow dynamics through real-time interactive charts.
 
-Traditional financial tracking tools are often tailored exclusively to Western banking structures (such as Plaid or standard USD credit cards), completely neglecting dominant regional payment platforms like **telebirr**, **Commercial Bank of Ethiopia (CBE Birr & Mobile Banking)**, **Chapa**, **Awash Bank**, **Dashen Bank (Amole)**, and **Bank of Abyssinia**. FinTrack bridges this gap by embedding first-class support for Ethiopian financial primitives, currency formatting in Ethiopian Birr (`ETB`), localized payment method tagging, receipt attachment management, and CSV batch import/export capabilities—all wrapped inside a responsive, glassmorphic dark-mode interface.
+Traditional financial tracking tools are often tailored exclusively to Western banking structures (such as Plaid or standard USD credit cards), completely neglecting dominant regional payment platforms. FinTrack bridges this gap by embedding first-class support for financial primitives, currency formatting, tailored in Ethiopian Birr (`ETB`), localized payment method tagging, receipt attachment management, and CSV batch import/export capabilities—all wrapped inside a responsive, glassmorphic dark-mode interface.
 
 ---
 
@@ -32,7 +32,7 @@ Traditional financial tracking tools are often tailored exclusively to Western b
 
 ### Comprehensive File-by-File Breakdown
 
-The project follows a clean, layered architectural pattern where presentation, client state, server state, services, and database schemas are distinctly decoupled.
+The project follows a clean, layered architectural pattern where presentation, client state, server state, services, and database schemas are distinctly organized.
 
 #### Root & Build Configuration
 - [`README.md`](file:///c:/Users/betel/Music/S/FinTrack/README.md): Primary project documentation containing technical overview, video demo link, comprehensive file descriptions, and architectural design decision rationale.
@@ -136,7 +136,7 @@ This dual-tier separation dramatically simplified component logic, eliminated bo
 Another critical design debate centered on how to structure routing and top-level layout wrappers. An early idea was to embed the Sidebar, Header, Quick-Add FAB, and ToastContainer directly into `App.tsx` around `<Routes>`.
 
 **Why this was rejected**:
-- Placing layout chrome directly in `App.tsx` forced authentication pages (`/auth`, `/login`) to either awkwardly hide the sidebar using conditional CSS or duplicate route wrapping logic.
+- Placing layout chrome directly in `App.tsx` made the `App.tsx` have more codes than just handling route, which does poorly in code organization. 
 - It created tight coupling between route declarations, global providers, and UI presentation.
 
 **The Chosen Solution**:
