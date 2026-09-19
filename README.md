@@ -1,5 +1,5 @@
 # FinTrack — Modern Ethiopian Personal Finance & Wealth Management Platform
-#### Video Demo:  <URL HERE>
+#### Video Demo:  `https://youtu.be/a8Zv0YJgufk?si=Rz5wX6877BEO-0Yy`
 #### Description:
 
 **FinTrack** is a full-stack, cloud-synchronized personal finance and wealth management web application engineered specifically to address the daily financial realities and digital payment ecosystems of modern users(Bank entries tailored using Ethiopian Banks). Built with React 19, TypeScript, Tailwind CSS v4, TanStack Query, and Supabase (PostgreSQL), FinTrack empowers individuals, freelancers, and small business owners to track income, control day-to-day expenditures, set monthly category budgets with intelligent overspend alerts, accumulate savings towards tangible life goals, scan and store receipt attachments, and visualize holistic cash-flow dynamics through real-time interactive charts.
