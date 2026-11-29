@@ -157,16 +157,6 @@ BEGIN
     VALUES (NEW.id)
     ON CONFLICT (user_id) DO NOTHING;
 
-    -- 3. Seed Default Category Budgets (Ethiopian context in ETB)
-    INSERT INTO public.budgets (user_id, category, limit_amount, period, alert_threshold)
-    VALUES 
-        (NEW.id, 'Food & Dining', 6000.00, 'monthly', 80),
-        (NEW.id, 'Housing & Rent', 15000.00, 'monthly', 80),
-        (NEW.id, 'Transportation', 3000.00, 'monthly', 80),
-        (NEW.id, 'Utilities & Internet', 2000.00, 'monthly', 80),
-        (NEW.id, 'Entertainment & Leisure', 2500.00, 'monthly', 80)
-    ON CONFLICT (user_id, category, period) DO NOTHING;
-
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
